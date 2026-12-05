@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { editorTypes } from '../../src/editor/types';
 
 test('all registered cards open the shared visual editor with valid picker defaults', async ({
   page,
@@ -12,7 +13,7 @@ test('all registered cards open the shared visual editor with valid picker defau
     .evaluateAll((options) =>
       options.map((o) => (o as HTMLOptionElement).value),
     );
-  expect(types).toHaveLength(15);
+  expect(types.sort()).toEqual([...editorTypes].sort());
   for (const type of types) {
     await page.locator('#editor-card').selectOption(type);
     await expect(
