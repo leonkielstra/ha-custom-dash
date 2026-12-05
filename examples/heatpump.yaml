@@ -264,6 +264,55 @@ views:
             water_target: sensor.example_heat_pump_16
             grid_options:
               columns: full
+          - type: custom:home-heat-pump-circuit-card
+            operating_entity: sensor.example_heat_pump_8
+            compressor: binary_sensor.example_heat_pump_9
+            controller_online: binary_sensor.example_heat_pump_0
+            outdoor_online: binary_sensor.example_heat_pump_1
+            outdoor_temperature: sensor.example_heat_pump_12
+            fan_speed: sensor.example_heat_pump_10
+            evaporator_temperature: sensor.example_heat_pump_67
+            condenser_temperature: sensor.example_heat_pump_68
+            expansion_valve_one: sensor.example_expansion_valve_one
+            expansion_valve_two: sensor.example_expansion_valve_two
+            compressor_speed: sensor.example_heat_pump_39
+            discharge_temperature: sensor.example_heat_pump_70
+            discharge_pressure: sensor.example_discharge_pressure
+            suction_temperature: sensor.example_heat_pump_69
+            suction_pressure: sensor.example_suction_pressure
+            return_temperature: sensor.example_heat_pump_18
+            pump_speed: sensor.example_heat_pump_64
+            water_flow: sensor.example_water_flow
+            water_pressure: sensor.example_heat_pump_31
+            supply_temperature: sensor.example_outdoor_unit_supply
+            supply_target: sensor.example_outdoor_unit_supply_target
+            grid_options:
+              columns: full
+          - type: conditional
+            conditions:
+              - condition: screen
+                media_query: '(max-width: 1099px)'
+            card:
+              type: custom:home-metric-card
+              layout: grid
+              columns: 2
+              items:
+                - entity: sensor.example_heat_pump_12
+                  name: Buitentemperatuur
+                  icon: mdi:thermometer
+                - entity: sensor.example_water_flow
+                  name: Waterdebiet
+                  icon: mdi:waves
+                - entity: sensor.example_heat_pump_31
+                  name: Systeemdruk
+                  icon: mdi:gauge
+                - entity: sensor.example_outdoor_unit_supply
+                  name: Aanvoertemperatuur
+                  icon: mdi:thermometer-water
+                  secondary_entity: sensor.example_outdoor_unit_supply_target
+                  secondary_name: Doel
+            grid_options:
+              columns: full
           - type: conditional
             conditions:
               - condition: screen

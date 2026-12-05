@@ -88,6 +88,34 @@ Status wording follows HA's English/Dutch language setting. Fan speed is a valid
 0–100 percentage, omitted when unavailable or invalid. Both cards use reported
 states and make no polling or service calls.
 
+## Refrigerant and heating-water circuit
+
+```yaml
+type: custom:home-heat-pump-circuit-card
+operating_entity: sensor.example_operation
+compressor: binary_sensor.example_compressor
+outdoor_temperature: sensor.example_outdoor_temperature
+evaporator_temperature: sensor.example_evaporator_temperature
+suction_pressure: sensor.example_compressor_inlet_pressure
+water_pressure: sensor.example_heating_water_pressure
+supply_temperature: sensor.example_outdoor_unit_supply
+return_temperature: sensor.example_return_temperature
+```
+
+Set `operating_entity` to the actual operating state of the outdoor unit. Select
+the remaining entities in the visual editor. Use the appliance-side water
+supply temperature and keep heating-water pressure and compressor suction or
+discharge pressure in their own fields. Readings use the units reported by
+their entities, including rpm for compressor speed.
+
+The circuit shows heating direction when the operating state reports
+`heating`, the compressor is on, and each configured connection reports
+online. In other states, the diagram keeps its layout and shows the available
+readings. A dash marks a missing measurement. Configure valve openings, water
+flow, discharge pressure, and supply target when matching sensors are
+available. The dashboard example includes a compact summary below the
+scrollable diagram on narrow screens.
+
 ## Metric groups
 
 ```yaml

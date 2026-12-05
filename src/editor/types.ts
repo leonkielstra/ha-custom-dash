@@ -70,6 +70,7 @@ export const editorTypes = [
   'home-activity-section-card',
   'home-heat-pump-status-card',
   'home-heat-flow-card',
+  'home-heat-pump-circuit-card',
   'home-metric-card',
   'home-system-health-card',
 ] as const;

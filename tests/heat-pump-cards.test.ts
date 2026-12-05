@@ -2,10 +2,12 @@ import { afterEach, expect, it, vi } from 'vitest';
 import '../src/index';
 import { HeatPumpStatusCard } from '../src/cards/heat-pump-status';
 import { HeatFlowCard } from '../src/cards/heat-flow';
+import { HeatPumpCircuitCard } from '../src/cards/heat-pump-circuit';
 import { MetricCard } from '../src/cards/metrics';
 import { SystemHealthCard } from '../src/cards/system-health';
 import {
   heatPumpCardConfig,
+  heatPumpCircuitConfig,
   metricCardConfig,
   systemHealthConfig,
 } from '../src/ha/heat-pump-config';
@@ -24,6 +26,9 @@ const statusConfig = cards.find(
   (c) => c.type === 'custom:home-heat-pump-status-card',
 )!;
 const flowConfig = cards.find((c) => c.type === 'custom:home-heat-flow-card')!;
+const circuitConfig = heatPumpCircuitConfig(
+  cards.find((card) => card.type === 'custom:home-heat-pump-circuit-card'),
+);
 const healthConfig = cards.find(
   (c) => c.type === 'custom:home-system-health-card',
 )!;
@@ -331,4 +336,54 @@ it('shows explicit defrost and auxiliary states with fault and connection preced
   card.addEventListener('hass-more-info', details);
   card.shadowRoot!.querySelector('button')!.click();
   expect(details.mock.calls[0]![0].detail.entityId).toBe('sensor.fault_code');
+});
+
+it('shows reported circuit readings and enables the heating arrows only with confirmed operation', async () => {
+  const card = new HeatPumpCircuitCard();
+  card.setConfig(circuitConfig);
+  card.hass = hass();
+  document.body.append(card);
+  await card.updateComplete;
+
+  const root = card.shadowRoot!;
+  const reading = (name: string) =>
+    root.querySelector(`[data-reading="${name}"] text`)!.textContent;
+  const arrows = () => root.querySelectorAll('[data-direction="heating"]');
+  const update = async (id: string, state: string) => {
+    const current = card.hass!;
+    card.hass = {
+      ...current,
+      states: { ...current.states, [id]: { ...current.states[id]!, state } },
+    };
+    await card.updateComplete;
+  };
+
+  expect(reading('supply_temperature')).toBe('25,9 °C');
+  expect(reading('suction_pressure')).toBe('3,9 bar');
+  expect(reading('compressor_speed')).toMatch(/3.200 rpm/);
+  expect(reading('discharge_pressure')).toBe('—');
+  expect(arrows()).toHaveLength(2);
+
+  for (const mode of ['standby', 'cooling', 'defrost', 'unavailable']) {
+    await update(circuitConfig.operating_entity, mode);
+    expect(arrows()).toHaveLength(0);
+    expect(reading('supply_temperature')).toBe('25,9 °C');
+  }
+  await update(circuitConfig.operating_entity, 'heating');
+  await update(circuitConfig.compressor!, 'off');
+  expect(arrows()).toHaveLength(0);
+  await update(circuitConfig.compressor!, 'on');
+  await update(circuitConfig.outdoor_online!, 'unknown');
+  expect(arrows()).toHaveLength(0);
+  await update(circuitConfig.outdoor_online!, 'off');
+  expect(reading('suction_pressure')).toBe('—');
+  expect(reading('pump_speed')).toBe('60%');
+  await update(circuitConfig.outdoor_online!, 'on');
+  await update(circuitConfig.suction_pressure!, '0');
+  expect(reading('suction_pressure')).toBe('0 bar');
+  await update(circuitConfig.suction_pressure!, 'invalid');
+  expect(reading('suction_pressure')).toBe('—');
+  expect(() =>
+    card.setConfig({ ...circuitConfig, water_flow: 'invalid' }),
+  ).toThrow('water_flow');
 });

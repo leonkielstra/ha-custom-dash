@@ -10,6 +10,7 @@ import { RoomCard } from './cards/room';
 import { ActivitySectionCard } from './cards/activity-section';
 import { HeatPumpStatusCard } from './cards/heat-pump-status';
 import { HeatFlowCard } from './cards/heat-flow';
+import { HeatPumpCircuitCard } from './cards/heat-pump-circuit';
 import { MetricCard } from './cards/metrics';
 import { SystemHealthCard } from './cards/system-health';
 import { MaintenanceCard } from './cards/maintenance';
@@ -37,6 +38,12 @@ const cards = [
     HeatFlowCard,
     text.heatPump.flowCard,
     text.heatPump.flowDescription,
+  ],
+  [
+    'home-heat-pump-circuit-card',
+    HeatPumpCircuitCard,
+    text.heatPump.circuit.title,
+    text.heatPump.circuit.description,
   ],
   [
     'home-metric-card',

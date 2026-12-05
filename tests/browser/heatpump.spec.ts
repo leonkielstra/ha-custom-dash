@@ -281,3 +281,115 @@ test('Dutch heat flow labels fit on phones in every mockup state', async ({
     }
   }
 });
+
+test('circuit fits on desktop and scrolls inside its card on phones', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/preview/heatpump.html?bundle=1');
+  await page.locator('#hp-scenario').selectOption('heating');
+  const card = page.locator('home-heat-pump-circuit-card');
+  const summary = page.locator(
+    'home-heat-pump-circuit-card + home-metric-card',
+  );
+  const diagram = card.getByRole('region', {
+    name: 'Koudemiddel- en watercircuit',
+  });
+  const supply = card.locator('[data-reading="supply_temperature"] text');
+  await expect(supply).toHaveText('25,9 °C');
+  await expect(
+    card.locator('[data-reading="discharge_pressure"] text'),
+  ).toHaveText('—');
+  await expect(card.getByRole('img')).toHaveAccessibleDescription(
+    /Compressor inlaatdruk: 3,9 bar/,
+  );
+  expect(await diagram.evaluate((element) => element.scrollWidth)).toBe(
+    await diagram.evaluate((element) => element.clientWidth),
+  );
+  await expect(card.locator('.scroll-hint')).toBeHidden();
+  await card.screenshot({ path: 'local/viessmann-circuit-desktop.png' });
+
+  await expect(summary).toHaveCount(0);
+  await page.locator('#hp-layout').selectOption('phone');
+  await expect(summary).toBeVisible();
+  await page.locator('#hp-layout').selectOption('wide');
+  await expect(summary).toHaveCount(0);
+
+  await page.setViewportSize({ width: 390, height: 850 });
+  await expect(
+    summary.getByRole('button', { name: /Buitentemperatuur/ }),
+  ).toContainText('9,6 °C');
+  await expect(
+    summary.getByRole('button', { name: /Waterdebiet/ }),
+  ).toContainText('1.430 l/h');
+  await expect(
+    summary.getByRole('button', { name: /Systeemdruk/ }),
+  ).toContainText('1,8 bar');
+  const supplyTile = summary.getByRole('button', {
+    name: /Aanvoertemperatuur/,
+  });
+  await expect(supplyTile).toContainText((await supply.textContent()) ?? '');
+  await expect(supplyTile).toContainText('Doel 27,9 °C');
+  await expect(card.locator('.scroll-hint')).toBeVisible();
+  expect(
+    await diagram.evaluate((element) => element.scrollWidth),
+  ).toBeGreaterThan(await diagram.evaluate((element) => element.clientWidth));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
+  await card.screenshot({ path: 'local/viessmann-circuit-phone.png' });
+  await diagram.scrollIntoViewIfNeeded();
+  const bounds = (await diagram.boundingBox())!;
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+  for (const [type, relativeX] of [
+    ['touchStart', 0.85],
+    ['touchMove', 0.65],
+    ['touchMove', 0.3],
+    ['touchEnd', 0],
+  ] as const) {
+    await cdp.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints:
+        type === 'touchEnd'
+          ? []
+          : [
+              {
+                x: bounds.x + bounds.width * relativeX,
+                y: bounds.y + bounds.height / 2,
+              },
+            ],
+    });
+  }
+  await expect
+    .poll(() => diagram.evaluate((element) => element.scrollLeft))
+    .toBeGreaterThan(0);
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+  await cdp.detach();
+  await diagram.evaluate((element) => {
+    element.scrollLeft = 0;
+  });
+
+  await diagram.focus();
+  await diagram.press('ArrowRight');
+  await expect
+    .poll(() => diagram.evaluate((element) => element.scrollLeft))
+    .toBeGreaterThan(0);
+  await diagram.evaluate((element) => {
+    element.scrollLeft = element.scrollWidth;
+  });
+  await expect(supply).toBeInViewport();
+  await card.screenshot({ path: 'local/viessmann-circuit-phone-water.png' });
+
+  await page.locator('#hp-theme').selectOption('light');
+  await page.locator('#hp-language').selectOption('en');
+  await expect(card.getByRole('heading')).toHaveText(
+    'Refrigerant and water circuit',
+  );
+  await expect(card.locator('[data-reading="water_flow"] text')).toHaveText(
+    '1,430 l/h',
+  );
+  await page.locator('#hp-scenario').selectOption('defrost');
+  await expect(card).toContainText('Defrosting');
+  await expect(card.locator('[data-direction="heating"]')).toHaveCount(0);
+});

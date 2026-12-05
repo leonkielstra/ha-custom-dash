@@ -9,6 +9,21 @@ const messages = {
         'Readable operating status, compressor, fan and output.',
       flowCard: 'Heat flow',
       flowDescription: 'Reported heat destination and circuit readings.',
+      circuit: {
+        title: 'Refrigerant and water circuit',
+        description:
+          'Read-only readings from the refrigerant and heating-water circuits.',
+        refrigerant: 'Refrigerant',
+        water: 'Heating water',
+        scroll: 'Scroll horizontally to see the full circuit',
+        modes: {
+          heating: 'Heating',
+          cooling: 'Cooling',
+          standby: 'Standby',
+          defrost: 'Defrosting',
+          off: 'Off',
+        } as Record<string, string>,
+      },
       metricCard: 'Metric group',
       metricDescription: 'Compact read-only sensor values.',
       healthCard: 'System connection',
@@ -250,6 +265,21 @@ const messages = {
         'Duidelijke werking, compressor, ventilator en vermogen.',
       flowCard: 'Warmtestroom',
       flowDescription: 'Gemelde warmtebestemming en circuitwaarden.',
+      circuit: {
+        title: 'Koudemiddel- en watercircuit',
+        description:
+          'Meetwaarden van het koudemiddel- en verwarmingswatercircuit.',
+        refrigerant: 'Koudemiddel',
+        water: 'Verwarmingswater',
+        scroll: 'Scroll horizontaal om het hele schema te zien',
+        modes: {
+          heating: 'Verwarmen',
+          cooling: 'Koelen',
+          standby: 'Stand-by',
+          defrost: 'Ontdooien',
+          off: 'Uit',
+        } as Record<string, string>,
+      },
       metricCard: 'Meetwaardengroep',
       metricDescription: 'Compacte, uitleesbare sensorwaarden.',
       healthCard: 'Systeemverbinding',

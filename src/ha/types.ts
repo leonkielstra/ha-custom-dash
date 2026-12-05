@@ -135,6 +135,34 @@ export interface HeatPumpCardConfig extends CardConfig {
   water_target?: string;
   title?: string;
 }
+export const circuitReadingFields = [
+  'outdoor_temperature',
+  'fan_speed',
+  'evaporator_temperature',
+  'condenser_temperature',
+  'expansion_valve_one',
+  'expansion_valve_two',
+  'compressor_speed',
+  'discharge_temperature',
+  'discharge_pressure',
+  'suction_temperature',
+  'suction_pressure',
+  'return_temperature',
+  'pump_speed',
+  'water_flow',
+  'water_pressure',
+  'supply_temperature',
+  'supply_target',
+] as const;
+export type CircuitReading = (typeof circuitReadingFields)[number];
+export type HeatPumpCircuitConfig = CardConfig &
+  Partial<Record<CircuitReading, string>> & {
+    operating_entity: string;
+    compressor?: string;
+    controller_online?: string;
+    outdoor_online?: string;
+  };
+
 export interface MetricItem {
   entity: string;
   name: string;

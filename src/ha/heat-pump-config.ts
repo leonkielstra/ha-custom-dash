@@ -1,6 +1,8 @@
 import { activityConfig } from './config';
+import { circuitReadingFields } from './types';
 import type {
   CardConfig,
+  HeatPumpCircuitConfig,
   HeatPumpCardConfig,
   MetricCardConfig,
   MetricItem,
@@ -77,6 +79,22 @@ export function heatPumpCardConfig(value: unknown): HeatPumpCardConfig {
     'water_target',
   ] as const;
   for (const key of keys)
+    if (c[key] !== undefined) result[key] = entity(c[key], key);
+  return result;
+}
+
+export function heatPumpCircuitConfig(value: unknown): HeatPumpCircuitConfig {
+  const c = object(value);
+  const result: HeatPumpCircuitConfig = {
+    ...base(c),
+    operating_entity: entity(c.operating_entity, 'operating_entity'),
+  };
+  for (const key of [
+    'compressor',
+    'controller_online',
+    'outdoor_online',
+    ...circuitReadingFields,
+  ] as const)
     if (c[key] !== undefined) result[key] = entity(c[key], key);
   return result;
 }

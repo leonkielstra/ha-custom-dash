@@ -1,3 +1,4 @@
+import { circuitReadingFields } from '../ha/types';
 import type {
   ConfigForm,
   EditorType,
@@ -352,6 +353,19 @@ export function cardForm(
         text('title'),
         ...heatFields(),
         group('sensors', [...heatSensors(), ...flowSensors()], language),
+      ];
+      break;
+    case 'home-heat-pump-circuit-card':
+      schema = [
+        entity('operating_entity', 'sensor', true),
+        entity('compressor', 'binary_sensor'),
+        entity('controller_online', 'binary_sensor'),
+        entity('outdoor_online', 'binary_sensor'),
+        group(
+          'sensors',
+          circuitReadingFields.map((name) => entity(name, 'sensor')),
+          language,
+        ),
       ];
       break;
     case 'home-metric-card':

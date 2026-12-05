@@ -60,6 +60,13 @@ export function cardStub(
         heating_states: [],
         hot_water_states: [],
       };
+    case 'home-heat-pump-circuit-card':
+      return {
+        operating_entity:
+          candidates.find((id) =>
+            /^sensor\..*(?:bedrijfsstatus|operating_state|operation)$/.test(id),
+          ) ?? 'sensor.example_operation',
+      };
     case 'home-metric-card':
       return {
         items: [

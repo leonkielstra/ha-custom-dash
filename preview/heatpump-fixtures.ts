@@ -10,6 +10,9 @@ export interface HeatPumpPreviewView {
     cards: Record<string, unknown>[];
   }[];
 }
+export const compactScreen = '(max-width: 1099px)';
+export const wideScreen = '(min-width: 1100px)';
+
 export const dashboard: { title: string; views: HeatPumpPreviewView[] } = {
   title: 'Warmtepomp',
   views: [
@@ -239,7 +242,7 @@ export const dashboard: { title: string; views: HeatPumpPreviewView[] } = {
               conditions: [
                 {
                   condition: 'screen',
-                  media_query: '(max-width: 1099px)',
+                  media_query: compactScreen,
                 },
               ],
               card: {
@@ -398,11 +401,71 @@ export const dashboard: { title: string; views: HeatPumpPreviewView[] } = {
               },
             },
             {
+              type: 'custom:home-heat-pump-circuit-card',
+              operating_entity: 'sensor.example_heat_pump_8',
+              compressor: 'binary_sensor.example_heat_pump_9',
+              controller_online: 'binary_sensor.example_heat_pump_0',
+              outdoor_online: 'binary_sensor.example_heat_pump_1',
+              outdoor_temperature: 'sensor.example_heat_pump_12',
+              fan_speed: 'sensor.example_heat_pump_10',
+              evaporator_temperature: 'sensor.example_heat_pump_67',
+              condenser_temperature: 'sensor.example_heat_pump_68',
+              expansion_valve_one: 'sensor.example_expansion_valve_one',
+              expansion_valve_two: 'sensor.example_expansion_valve_two',
+              compressor_speed: 'sensor.example_heat_pump_39',
+              discharge_temperature: 'sensor.example_heat_pump_70',
+              discharge_pressure: 'sensor.example_discharge_pressure',
+              suction_temperature: 'sensor.example_heat_pump_69',
+              suction_pressure: 'sensor.example_suction_pressure',
+              return_temperature: 'sensor.example_heat_pump_18',
+              pump_speed: 'sensor.example_heat_pump_64',
+              water_flow: 'sensor.example_water_flow',
+              water_pressure: 'sensor.example_heat_pump_31',
+              supply_temperature: 'sensor.example_outdoor_unit_supply',
+              supply_target: 'sensor.example_outdoor_unit_supply_target',
+              grid_options: { columns: 'full' },
+            },
+            {
+              type: 'conditional',
+              conditions: [{ condition: 'screen', media_query: compactScreen }],
+              card: {
+                type: 'custom:home-metric-card',
+                layout: 'grid',
+                columns: 2,
+                items: [
+                  {
+                    entity: 'sensor.example_heat_pump_12',
+                    name: 'Buitentemperatuur',
+                    icon: 'mdi:thermometer',
+                  },
+                  {
+                    entity: 'sensor.example_water_flow',
+                    name: 'Waterdebiet',
+                    icon: 'mdi:waves',
+                  },
+                  {
+                    entity: 'sensor.example_heat_pump_31',
+                    name: 'Systeemdruk',
+                    icon: 'mdi:gauge',
+                  },
+                  {
+                    entity: 'sensor.example_outdoor_unit_supply',
+                    name: 'Aanvoertemperatuur',
+                    icon: 'mdi:thermometer-water',
+                    secondary_entity:
+                      'sensor.example_outdoor_unit_supply_target',
+                    secondary_name: 'Doel',
+                  },
+                ],
+              },
+              grid_options: { columns: 'full' },
+            },
+            {
               type: 'conditional',
               conditions: [
                 {
                   condition: 'screen',
-                  media_query: '(min-width: 1100px)',
+                  media_query: wideScreen,
                 },
               ],
               card: {
@@ -2499,6 +2562,41 @@ export const dashboard: { title: string; views: HeatPumpPreviewView[] } = {
   ],
 };
 export const initialStates: HomeAssistant['states'] = {
+  'sensor.example_expansion_valve_one': {
+    entity_id: 'sensor.example_expansion_valve_one',
+    state: '31',
+    attributes: { unit_of_measurement: '%' },
+  },
+  'sensor.example_expansion_valve_two': {
+    entity_id: 'sensor.example_expansion_valve_two',
+    state: '67',
+    attributes: { unit_of_measurement: '%' },
+  },
+  'sensor.example_discharge_pressure': {
+    entity_id: 'sensor.example_discharge_pressure',
+    state: 'unavailable',
+    attributes: { unit_of_measurement: 'bar' },
+  },
+  'sensor.example_suction_pressure': {
+    entity_id: 'sensor.example_suction_pressure',
+    state: '3.9',
+    attributes: { unit_of_measurement: 'bar' },
+  },
+  'sensor.example_water_flow': {
+    entity_id: 'sensor.example_water_flow',
+    state: '1430',
+    attributes: { unit_of_measurement: 'l/h' },
+  },
+  'sensor.example_outdoor_unit_supply': {
+    entity_id: 'sensor.example_outdoor_unit_supply',
+    state: '25.9',
+    attributes: { unit_of_measurement: '°C' },
+  },
+  'sensor.example_outdoor_unit_supply_target': {
+    entity_id: 'sensor.example_outdoor_unit_supply_target',
+    state: '27.9',
+    attributes: { unit_of_measurement: '°C' },
+  },
   'binary_sensor.example_heat_pump_0': {
     entity_id: 'binary_sensor.example_heat_pump_0',
     state: 'on',
@@ -2636,7 +2734,7 @@ export const initialStates: HomeAssistant['states'] = {
   },
   'sensor.example_heat_pump_18': {
     entity_id: 'sensor.example_heat_pump_18',
-    state: '53.9',
+    state: '23',
     attributes: {
       friendly_name: 'Aanvoer',
       unit_of_measurement: '°C',

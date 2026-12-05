@@ -112,6 +112,28 @@ const labels: Record<string, readonly [string, string]> = {
     'Supply/return difference',
     'Verschil aanvoer/retour',
   ],
+  evaporator_temperature: ['Evaporator temperature', 'Verdampertemperatuur'],
+  condenser_temperature: ['Condenser temperature', 'Condensortemperatuur'],
+  expansion_valve_one: [
+    'Expansion valve 1 opening',
+    'Opening expansieventiel 1',
+  ],
+  expansion_valve_two: [
+    'Expansion valve 2 opening',
+    'Opening expansieventiel 2',
+  ],
+  compressor_speed: ['Compressor speed', 'Compressortoerental'],
+  discharge_temperature: [
+    'Discharge temperature',
+    'Compressor uitlaattemperatuur',
+  ],
+  discharge_pressure: ['Discharge pressure', 'Compressor uitlaatdruk'],
+  suction_temperature: ['Suction temperature', 'Compressor inlaattemperatuur'],
+  suction_pressure: ['Suction pressure', 'Compressor inlaatdruk'],
+  pump_speed: ['Internal pump speed', 'Snelheid interne pomp'],
+  water_flow: ['Water flow', 'Waterdebiet'],
+  water_pressure: ['Heating-water pressure', 'Verwarmingswaterdruk'],
+  supply_target: ['Supply target temperature', 'Gewenste aanvoertemperatuur'],
   pressure: ['System pressure', 'Systeemdruk'],
   water_temperature: ['Hot-water temperature', 'Warmwatertemperatuur'],
   water_target: [

@@ -16,7 +16,7 @@ import {
   rowsToLabels,
   toEditorData,
 } from '../src/editor/data';
-import type { HomeAssistant } from '../src/ha/types';
+import { circuitReadingFields, type HomeAssistant } from '../src/ha/types';
 
 interface CardClass extends CustomElementConstructor {
   readonly editorType?: EditorType;
@@ -481,5 +481,51 @@ it('delegates nested child cards to the HA editor and saves complete parent conf
   expect(nested.mock.calls.at(-1)![0].detail.config).toEqual({
     type: 'markdown',
     content: '',
+  });
+});
+
+it('edits every circuit measurement with localized entity pickers and preserves dashboard fields', async () => {
+  const type = 'home-heat-pump-circuit-card';
+  const cls = constructor(type);
+  expect(cls.getStubConfig(hass, ['sensor.example_operating_state'])).toEqual({
+    operating_entity: 'sensor.example_operating_state',
+  });
+  const en = cls.getConfigForm('en');
+  const nl = cls.getConfigForm('nl');
+  const fields = flatten(en.schema);
+  const readingFields = fields.filter(
+    (field) => field.selector && 'entity' in field.selector,
+  );
+  expect(readingFields.map(({ name }) => name)).toEqual([
+    'operating_entity',
+    'compressor',
+    'controller_online',
+    'outdoor_online',
+    ...circuitReadingFields,
+  ]);
+  for (const field of readingFields) {
+    expect(en.computeLabel(field)).not.toBe(field.name.replaceAll('_', ' '));
+    expect(nl.computeLabel(field)).not.toBe(en.computeLabel(field));
+  }
+  const config = {
+    type: `custom:${type}`,
+    operating_entity: 'sensor.example_operating_state',
+    water_flow: 'sensor.example_flow',
+    grid_options: { columns: 'full' },
+    visibility: [{ condition: 'screen', media_query: '(min-width: 700px)' }],
+    extension: { enabled: true },
+  };
+  const editor = await editorFor(config);
+  const listener = vi.fn();
+  editor.addEventListener('config-changed', listener);
+  change(forms(editor)[0]!, {
+    water_flow: '',
+    pump_speed: 'sensor.example_pump',
+  });
+  const { water_flow, ...kept } = config;
+  expect(water_flow).toBe('sensor.example_flow');
+  expect(listener.mock.calls[0]?.[0].detail.config).toEqual({
+    ...kept,
+    pump_speed: 'sensor.example_pump',
   });
 });

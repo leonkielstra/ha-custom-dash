@@ -1,5 +1,11 @@
 import type { HomeAssistant } from '../src/ha/types';
-import { dashboard, initialStates, entities } from './heatpump-fixtures';
+import {
+  compactScreen,
+  dashboard,
+  entities,
+  initialStates,
+  wideScreen,
+} from './heatpump-fixtures';
 import './icons';
 import './style.css';
 import './heatpump.css';
@@ -278,7 +284,13 @@ function create(config: Record<string, unknown>): HTMLElement | null {
       state_not?: string;
     }[];
     return conditions.every((c) => {
-      if (c.condition === 'screen') return matchMedia(c.media_query!).matches;
+      if (c.condition === 'screen') {
+        if (host.classList.contains('phone')) {
+          if (c.media_query === compactScreen) return true;
+          if (c.media_query === wideScreen) return false;
+        }
+        return matchMedia(c.media_query!).matches;
+      }
       const state = states[c.entity ?? '']?.state ?? 'unavailable';
       return c.state !== undefined ? state === c.state : state !== c.state_not;
     })
@@ -355,14 +367,13 @@ document.querySelector('#hp-language')!.addEventListener('change', (event) => {
   language = (event.target as HTMLSelectElement).value;
   render();
 });
-document
-  .querySelector('#hp-layout')!
-  .addEventListener('change', (event) =>
-    host.classList.toggle(
-      'phone',
-      (event.target as HTMLSelectElement).value === 'phone',
-    ),
+document.querySelector('#hp-layout')!.addEventListener('change', (event) => {
+  host.classList.toggle(
+    'phone',
+    (event.target as HTMLSelectElement).value === 'phone',
   );
+  render();
+});
 document.querySelector('#hp-scenario')!.addEventListener('change', (event) => {
   states = structuredClone(initialStates);
   const value = (event.target as HTMLSelectElement).value;
