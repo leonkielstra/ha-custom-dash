@@ -1,0 +1,26 @@
+views:
+  - title: Flexible Devices
+    path: flexible-devices
+    cards:
+      - type: custom:home-flexible-devices-card
+      - type: entities
+        title: Native assignment control
+        entities:
+          - select.christmas_tree_assignment
+  - title: Living Room
+    path: living-room
+    cards:
+      - type: custom:home-room-header-card
+        name: Living Room
+        area: living_room
+        lights:
+          - light.ceiling
+      - type: custom:home-room-lighting-card
+        area: living_room
+        lights:
+          - entity: light.ceiling
+      - type: custom:home-room-card
+        name: Living Room
+        area: living_room
+        lights:
+          - light.ceiling

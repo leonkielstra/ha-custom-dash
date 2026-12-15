@@ -3,13 +3,15 @@
 Warm, compact Home Assistant dashboard cards built with TypeScript and Lit. The
 cards use explicit entity configuration, support English and Dutch, and include
 Home, room, lighting, appliance, maintenance and heat-pump views. They work with
-native Lovelace layouts and do not need a backend or automatic entity discovery.
+native Lovelace layouts. Flexible Devices adds optional hardware assignment
+management and room discovery.
 
 ## Guides
 
 - [Install and configure the cards](docs/project-reference.md#installation)
 - [Browse the card options and dashboard examples](docs/project-reference.md#card-options)
 - [Configure the visual editor](docs/visual-editor.md)
+- [Manage Flexible Devices](docs/flexible-devices.md)
 - [Build a maintenance dashboard](docs/maintenance.md)
 - [Show appliance completion time](docs/appliance-completion.md)
 - [Build a heat-pump dashboard](docs/heatpump.md)

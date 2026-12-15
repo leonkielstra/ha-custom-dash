@@ -1,5 +1,6 @@
 import { css, html, nothing, type PropertyValues } from 'lit';
 import { BaseCard } from '../ui/base-card';
+import { roomEntities } from '../ha/flexible-devices';
 import { headerConfig } from '../ha/config';
 import { available, sensorValue } from '../ha/entities';
 import type { HeaderConfig, HomeAssistant } from '../ha/types';
@@ -150,7 +151,7 @@ export class RoomHeaderCard extends BaseCard<HeaderConfig> {
   protected render() {
     if (!this.config) return nothing;
     const c = this.config;
-    const lights = c.lights ?? [];
+    const lights = roomEntities(this.hass, c.lights ?? [], c.area, 'light');
     const count = lights.filter(
       (id) => this.hass?.states[id]?.state === 'on',
     ).length;

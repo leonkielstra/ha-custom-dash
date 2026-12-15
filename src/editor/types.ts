@@ -7,6 +7,7 @@ export interface ObjectField {
   default?: unknown;
 }
 export type Selector =
+  | { area: Record<string, never> }
   | { text: { multiple?: true } }
   | {
       entity: {
@@ -58,6 +59,7 @@ export interface ConfigForm {
 }
 export const editorTypes = [
   'home-maintenance-card',
+  'home-flexible-devices-card',
   'home-room-header-card',
   'home-scene-card',
   'home-light-control-card',

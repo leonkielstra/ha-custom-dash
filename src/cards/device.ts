@@ -2,12 +2,16 @@ import { css, html, nothing } from 'lit';
 import { BaseCard } from '../ui/base-card';
 import { deviceConfig } from '../ha/config';
 import { available, entityStatus, nameOf, iconOf } from '../ha/entities';
-import type { DeviceConfig } from '../ha/types';
+import { showInRoom } from '../ha/flexible-devices';
+import type { DeviceConfig, HomeAssistant } from '../ha/types';
 const TURN_ON = 128;
 const TURN_OFF = 256;
 const PAUSE = 1;
 const PLAY = 16384;
 export class DeviceCard extends BaseCard<DeviceConfig> {
+  set cardConfig(config: unknown) {
+    this.setConfig(config);
+  }
   static readonly editorType = 'home-device-card' as const;
   static styles = [
     BaseCard.styles,
@@ -49,11 +53,17 @@ export class DeviceCard extends BaseCard<DeviceConfig> {
   setConfig(value: unknown) {
     this.config = deviceConfig(value);
   }
-  protected entityIds() {
-    return this.config ? [this.config.entity] : [];
+  protected entityIds(hass: HomeAssistant | undefined = this.hass) {
+    return this.config && showInRoom(hass, this.config.entity)
+      ? [this.config.entity]
+      : [];
+  }
+  protected willUpdate() {
+    super.willUpdate();
+    this.setCardVisible(!this.config || this.entityIds().length > 0);
   }
   protected render() {
-    if (!this.config) return nothing;
+    if (!this.config || !this.entityIds().length) return nothing;
     const entity = this.hass?.states[this.config.entity];
     const name = nameOf(entity, this.config.name);
     const features =
@@ -62,17 +72,25 @@ export class DeviceCard extends BaseCard<DeviceConfig> {
         : 0;
     const off = entity?.state === 'off' || entity?.state === 'standby';
     const playing = entity?.state === 'playing';
-    const service = off
-      ? features & TURN_ON
-        ? 'turn_on'
-        : undefined
-      : playing && features & PAUSE
-        ? 'media_pause'
-        : !playing && features & PLAY
-          ? 'media_play'
-          : features & TURN_OFF
-            ? 'turn_off'
-            : undefined;
+    const domain = this.config.entity.startsWith('switch.')
+      ? 'switch'
+      : 'media_player';
+    const service =
+      domain === 'switch'
+        ? off
+          ? 'turn_on'
+          : 'turn_off'
+        : off
+          ? features & TURN_ON
+            ? 'turn_on'
+            : undefined
+          : playing && features & PAUSE
+            ? 'media_pause'
+            : !playing && features & PLAY
+              ? 'media_play'
+              : features & TURN_OFF
+                ? 'turn_off'
+                : undefined;
     const text = this.strings;
     const label =
       service === 'turn_on'
@@ -91,7 +109,7 @@ export class DeviceCard extends BaseCard<DeviceConfig> {
     return html`<ha-card class=${playing ? 'active' : ''}>
         <div class="icon-box">
           <ha-icon
-            .icon=${iconOf(entity, this.config.icon, 'mdi:television')}
+            .icon=${iconOf(entity, this.config.icon, domain === 'switch' ? 'mdi:power-socket-eu' : 'mdi:television')}
             aria-hidden="true"
           ></ha-icon>
         </div>
@@ -101,7 +119,7 @@ export class DeviceCard extends BaseCard<DeviceConfig> {
             ${entityStatus(entity, this.hass?.locale?.language)}
           </p>
         </div>
-        ${service ? html`<button ?disabled=${this.busy || !available(entity)} aria-label=${`${label} ${name}`} @click=${() => this.perform(() => this.hass!.callService('media_player', service, { entity_id: this.config!.entity }))}><ha-icon .icon=${icon} aria-hidden="true"></ha-icon></button>` : nothing} </ha-card
+        ${service ? html`<button ?disabled=${this.busy || !available(entity)} aria-label=${`${label} ${name}`} @click=${() => this.perform(() => this.hass!.callService(domain, service, { entity_id: this.config!.entity }))}><ha-icon .icon=${icon} aria-hidden="true"></ha-icon></button>` : nothing} </ha-card
       >${this.errorMessage()}`;
   }
 }

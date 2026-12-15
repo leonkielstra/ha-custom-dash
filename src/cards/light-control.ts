@@ -13,7 +13,8 @@ import {
   type LightValue,
 } from '../ha/entities';
 import { ConfirmedCommand } from '../ha/command';
-import type { LightConfig } from '../ha/types';
+import { showInRoom } from '../ha/flexible-devices';
+import type { HomeAssistant, LightConfig } from '../ha/types';
 import { localizedError } from '../i18n/strings';
 export class LightControlCard extends BaseCard<LightConfig> {
   static readonly editorType = 'home-light-control-card' as const;
@@ -202,14 +203,17 @@ export class LightControlCard extends BaseCard<LightConfig> {
   set cardConfig(value: unknown) {
     this.setConfig(value);
   }
-  protected entityIds() {
-    return this.config ? [this.config.entity] : [];
+  protected entityIds(hass: HomeAssistant | undefined = this.hass) {
+    return this.config && showInRoom(hass, this.config.entity)
+      ? [this.config.entity]
+      : [];
   }
   getCardSize() {
     return 2;
   }
   protected willUpdate() {
     super.willUpdate();
+    this.setCardVisible(!this.config || this.entityIds().length > 0);
     const entity = this.hass?.states[this.config?.entity ?? ''];
     if (!available(entity)) {
       this.command.reset();
@@ -280,7 +284,7 @@ export class LightControlCard extends BaseCard<LightConfig> {
       this.command.submit({ on: true, brightness: value });
   }
   protected render() {
-    if (!this.config) return nothing;
+    if (!this.config || !this.entityIds().length) return nothing;
     const entity = this.hass?.states[this.config.entity];
     const isAvailable = available(entity);
     const current = this.command.value ?? lightValue(entity);

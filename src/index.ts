@@ -15,12 +15,21 @@ import { MetricCard } from './cards/metrics';
 import { SystemHealthCard } from './cards/system-health';
 import { MaintenanceCard } from './cards/maintenance';
 import { maintenanceText } from './i18n/maintenance';
+import { FlexibleDevicesCard } from './cards/flexible-devices';
+import { flexibleText } from './i18n/flexible-devices';
 import { ui } from './i18n/strings';
 
 const text = ui(
   typeof navigator === 'undefined' ? undefined : navigator.language,
 );
+const flexible = flexibleText(navigator.language);
 const cards = [
+  [
+    'home-flexible-devices-card',
+    FlexibleDevicesCard,
+    flexible.title,
+    flexible.description,
+  ],
   [
     'home-maintenance-card',
     MaintenanceCard,

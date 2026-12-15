@@ -179,6 +179,7 @@ export function headerConfig(value: unknown): HeaderConfig {
     throw new Error('name: required when show_name is true');
   return {
     ...base(value),
+    area: optionalText(c.area, 'area'),
     name,
     show_name: showName,
     icon: optionalText(c.icon, 'icon'),
@@ -214,12 +215,18 @@ export function lightingConfig(value: unknown): LightingConfig {
   const c = object(value);
   return {
     ...base(value),
+    area: optionalText(c.area, 'area'),
     title: optionalText(c.title, 'title'),
     slider_live_update: optionalBoolean(
       c.slider_live_update,
       'slider_live_update',
     ),
-    lights: items(c.lights, 'lights', 'light').map((light, index) => ({
+    lights: (c.area &&
+    (c.lights === undefined ||
+      (Array.isArray(c.lights) && c.lights.length === 0))
+      ? []
+      : items(c.lights, 'lights', 'light')
+    ).map((light, index) => ({
       ...light,
       slider_live_update: optionalBoolean(
         object((c.lights as unknown[])[index]).slider_live_update,
@@ -246,7 +253,12 @@ export function sectionConfig(value: unknown): SectionConfig {
   };
 }
 export function deviceConfig(value: unknown): DeviceConfig {
-  return { ...base(value), ...item(value, 'device', 'media_player') };
+  const c = object(value);
+  const domain =
+    typeof c.entity === 'string' && c.entity.startsWith('switch.')
+      ? 'switch'
+      : 'media_player';
+  return { ...base(value), ...item(value, 'device', domain) };
 }
 export function climateConfig(value: unknown): ClimateConfig {
   return { ...base(value), ...item(value, 'climate', 'climate') };
@@ -295,6 +307,7 @@ export function roomConfig(value: unknown): RoomConfig {
     );
   return {
     ...base(value),
+    area: optionalText(c.area, 'area'),
     name: text(c.name, 'name'),
     icon: optionalText(c.icon, 'icon'),
     navigation_path: path,
@@ -437,4 +450,9 @@ export function activityConfig(value: unknown): ActivityConfig {
     show_inactive: optionalBoolean(c.show_inactive, 'show_inactive') ?? false,
     appliances,
   };
+}
+
+export function flexibleDevicesConfig(value: unknown) {
+  const c = object(value);
+  return { ...base(value), title: optionalText(c.title, 'title') };
 }

@@ -7,6 +7,19 @@ export interface HassEntity {
 }
 export interface HomeAssistant {
   states: Record<string, HassEntity | undefined>;
+  entities?: Record<
+    string,
+    | {
+        name?: string | null;
+        icon?: string | null;
+        area_id?: string | null;
+        device_id?: string | null;
+      }
+    | undefined
+  >;
+  devices?: Record<string, { area_id?: string | null } | undefined>;
+  areas?: Record<string, { name: string } | undefined>;
+  user?: { is_admin: boolean };
   callService(
     domain: string,
     service: string,
@@ -26,6 +39,7 @@ export interface EntityItem {
   icon?: string;
 }
 export interface HeaderConfig extends CardConfig {
+  area?: string;
   name?: string;
   show_name?: boolean;
   icon?: string;
@@ -42,6 +56,7 @@ export interface LightItem extends EntityItem {
 }
 export interface LightConfig extends CardConfig, LightItem {}
 export interface LightingConfig extends CardConfig {
+  area?: string;
   title?: string;
   slider_live_update?: boolean;
   lights: LightItem[];
@@ -67,6 +82,7 @@ export interface HeroConfig extends CardConfig {
   weather?: string;
 }
 export interface RoomConfig extends CardConfig {
+  area?: string;
   name: string;
   icon?: string;
   navigation_path?: string;

@@ -47,7 +47,7 @@ export abstract class BaseCard<C extends CardConfig> extends LitElement {
     return ui(this.hass?.locale?.language);
   }
   abstract setConfig(config: unknown): void;
-  protected abstract entityIds(): string[];
+  protected abstract entityIds(hass?: HomeAssistant): string[];
   getCardSize() {
     return 2;
   }
@@ -66,8 +66,17 @@ export abstract class BaseCard<C extends CardConfig> extends LitElement {
       !previous ||
       previous.themes?.darkMode !== this.hass?.themes?.darkMode ||
       previous.locale?.language !== this.hass?.locale?.language ||
-      this.entityIds().some(
-        (id) => previous.states[id] !== this.hass?.states[id],
+      this.trackedEntitiesChanged(previous)
+    );
+  }
+  private trackedEntitiesChanged(previous: HomeAssistant) {
+    const oldIds = this.entityIds(previous);
+    const ids = this.entityIds(this.hass);
+    return (
+      oldIds.length !== ids.length ||
+      ids.some(
+        (id, index) =>
+          id !== oldIds[index] || previous.states[id] !== this.hass?.states[id],
       )
     );
   }
@@ -80,6 +89,17 @@ export abstract class BaseCard<C extends CardConfig> extends LitElement {
           ? 'dark'
           : 'light'
         : theme,
+    );
+  }
+  protected setCardVisible(visible: boolean) {
+    if (this.hidden === !visible) return;
+    this.hidden = !visible;
+    this.dispatchEvent(
+      new CustomEvent('card-visibility-changed', {
+        bubbles: true,
+        composed: true,
+        detail: { value: visible },
+      }),
     );
   }
   protected async perform(action: () => Promise<unknown>) {

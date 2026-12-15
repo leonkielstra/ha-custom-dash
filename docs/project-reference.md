@@ -3,12 +3,13 @@
 Warm, compact Home Assistant cards built with TypeScript and Lit: a Home overview,
 room summaries, contextual appliances, scenes, explicit lighting controls, and
 media. Use regular Lovelace views, Sections, headings, and grids for layout.
-No backend, separate login, Bubble Card dependency, or automatic entity discovery
-is required.
+The cards use native Home Assistant state and actions. Flexible Devices can add
+assigned functional entities to existing room cards. See the [Flexible Devices
+guide](./flexible-devices.md).
 
 ## Visual editor
 
-All 15 cards support Home Assistant’s visual editor and picker, including lists,
+All registered cards support Home Assistant’s visual editor and picker, including lists,
 metric state labels, and section child cards. YAML remains supported. See the
 [visual editor guide](./visual-editor.md); preview it locally at `/preview/editor.html`.
 Visual editing is required for every new configurable element.

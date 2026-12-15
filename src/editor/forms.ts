@@ -78,6 +78,7 @@ function select(
 const strings = (name: string, required = false) =>
   field(name, { text: { multiple: true } }, required);
 const icon = () => field('icon', { icon: {} });
+const area = () => field('area', { area: {} });
 const live = () => bool('slider_live_update');
 function objects(
   name: string,
@@ -246,8 +247,12 @@ export function cardForm(
         ),
       ];
       break;
+    case 'home-flexible-devices-card':
+      schema = [text('title')];
+      break;
     case 'home-room-header-card':
       schema = [
+        area(),
         text('name'),
         bool('show_name'),
         icon(),
@@ -267,13 +272,24 @@ export function cardForm(
       break;
     case 'home-room-lighting-card':
       schema = [
+        area(),
         text('title'),
         live(),
-        objects('lights', [...entityItem('light'), live()], language, 'entity'),
+        objects(
+          'lights',
+          [...entityItem('light'), live()],
+          language,
+          'entity',
+          false,
+        ),
       ];
       break;
     case 'home-device-card':
-      schema = entityItem('media_player');
+      schema = [
+        entity('entity', ['media_player', 'switch'], true),
+        text('name'),
+        icon(),
+      ];
       break;
     case 'home-climate-card':
       schema = entityItem('climate');
@@ -294,6 +310,7 @@ export function cardForm(
       break;
     case 'home-room-card':
       schema = [
+        area(),
         text('name', true),
         icon(),
         text('navigation_path'),

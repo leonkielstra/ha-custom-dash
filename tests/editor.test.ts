@@ -127,7 +127,9 @@ it('requires a form, visual editor and valid default for every registered card, 
 it('covers each supported configuration field instead of hiding list options behind a YAML selector', () => {
   const fields: Partial<Record<EditorType, string[]>> = {
     'home-maintenance-card': ['title', 'items', 'theme'],
+    'home-flexible-devices-card': ['title', 'theme'],
     'home-room-header-card': [
+      'area',
       'name',
       'show_name',
       'icon',
@@ -145,6 +147,7 @@ it('covers each supported configuration field instead of hiding list options beh
       'theme',
     ],
     'home-room-lighting-card': [
+      'area',
       'title',
       'lights',
       'slider_live_update',
@@ -163,6 +166,7 @@ it('covers each supported configuration field instead of hiding list options beh
       'theme',
     ],
     'home-room-card': [
+      'area',
       'name',
       'icon',
       'navigation_path',

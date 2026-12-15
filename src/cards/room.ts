@@ -2,7 +2,8 @@ import { css, html, nothing } from 'lit';
 import { BaseCard } from '../ui/base-card';
 import { roomConfig } from '../ha/config';
 import { sensorValue } from '../ha/entities';
-import type { IconTone, RoomConfig } from '../ha/types';
+import type { HomeAssistant, IconTone, RoomConfig } from '../ha/types';
+import { roomEntities } from '../ha/flexible-devices';
 import { roomLights } from '../ha/overview';
 
 const iconTones: Record<string, IconTone> = {
@@ -123,10 +124,15 @@ export class RoomCard extends BaseCard<RoomConfig> {
   setConfig(value: unknown) {
     this.config = roomConfig(value);
   }
-  protected entityIds() {
-    return [this.config?.temperature, ...(this.config?.lights ?? [])].filter(
-      (id): id is string => !!id,
+  protected entityIds(hass: HomeAssistant | undefined = this.hass) {
+    const temperature = this.config?.temperature;
+    const lights = roomEntities(
+      hass,
+      this.config?.lights ?? [],
+      this.config?.area,
+      'light',
     );
+    return temperature ? [temperature, ...lights] : lights;
   }
   getGridOptions() {
     return { columns: 6, min_columns: 6, rows: 'auto' };
@@ -151,7 +157,8 @@ export class RoomCard extends BaseCard<RoomConfig> {
   protected render() {
     if (!this.config) return nothing;
     const c = this.config;
-    const summary = roomLights(this.hass, c.lights);
+    const lights = roomEntities(this.hass, c.lights ?? [], c.area, 'light');
+    const summary = roomLights(this.hass, lights);
     const text = this.strings;
     const statusLabel = [
       summary.on
@@ -179,7 +186,7 @@ export class RoomCard extends BaseCard<RoomConfig> {
         <h3 class="name" title=${c.name}>${c.name}</h3>
         <div class="meta">
           ${
-            c.lights?.length
+            lights.length
               ? html`<span class="status">
                   <span class="sr-only">${statusLabel}</span>
                   <span class="full" aria-hidden="true"
@@ -192,7 +199,7 @@ export class RoomCard extends BaseCard<RoomConfig> {
                 </span>`
               : nothing
           }
-          ${c.temperature ? html`${c.lights?.length && statusLabel ? ' · ' : ''}<span class="temperature" aria-label=${text.temperature}>${sensorValue(this.hass, c.temperature, '')}</span>` : nothing}
+          ${c.temperature ? html`${lights.length && statusLabel ? ' · ' : ''}<span class="temperature" aria-label=${text.temperature}>${sensorValue(this.hass, c.temperature, '')}</span>` : nothing}
         </div>
       </div>
       ${c.navigation_path ? html`<ha-icon class="chevron" .icon=${'mdi:chevron-right'} aria-hidden="true"></ha-icon>` : nothing}`;
@@ -202,7 +209,7 @@ export class RoomCard extends BaseCard<RoomConfig> {
           ? html`<a
               class="room"
               href=${c.navigation_path}
-              aria-label=${[c.name, c.lights?.length ? statusLabel : '', c.temperature ? sensorValue(this.hass, c.temperature, '') : ''].filter(Boolean).join(', ')}
+              aria-label=${[c.name, lights.length ? statusLabel : '', c.temperature ? sensorValue(this.hass, c.temperature, '') : ''].filter(Boolean).join(', ')}
               @click=${this.navigate}
               >${content}</a
             >`

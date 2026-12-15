@@ -3,7 +3,8 @@ import { repeat } from 'lit/directives/repeat.js';
 import { BaseCard } from '../ui/base-card';
 import { lightingConfig } from '../ha/config';
 import { available } from '../ha/entities';
-import type { LightingConfig } from '../ha/types';
+import { roomEntities } from '../ha/flexible-devices';
+import type { HomeAssistant, LightingConfig } from '../ha/types';
 export class RoomLightingCard extends BaseCard<LightingConfig> {
   static readonly editorType = 'home-room-lighting-card' as const;
   static styles = [
@@ -40,14 +41,25 @@ export class RoomLightingCard extends BaseCard<LightingConfig> {
   setConfig(value: unknown) {
     this.config = lightingConfig(value);
   }
-  protected entityIds() {
-    return this.config?.lights.map((v) => v.entity) ?? [];
+  private lightIds(hass = this.hass) {
+    return roomEntities(
+      hass,
+      this.config?.lights.map((item) => item.entity) ?? [],
+      this.config?.area,
+      'light',
+    );
+  }
+  protected entityIds(hass: HomeAssistant | undefined = this.hass) {
+    return [
+      ...this.lightIds(hass),
+      ...roomEntities(hass, [], this.config?.area, 'switch'),
+    ];
   }
   getCardSize() {
     return (this.config?.lights.length ?? 1) * 2 + 1;
   }
   private async all(on: boolean) {
-    const ids = this.entityIds().filter((id) =>
+    const ids = this.lightIds().filter((id) =>
       available(this.hass?.states[id]),
     );
     if (!ids.length || !this.hass) return;
@@ -59,7 +71,14 @@ export class RoomLightingCard extends BaseCard<LightingConfig> {
   }
   protected render() {
     if (!this.config) return nothing;
-    const ids = this.entityIds();
+    const ids = this.lightIds();
+    const switches = roomEntities(this.hass, [], this.config.area, 'switch');
+    const lights = ids.map(
+      (entity) =>
+        this.config?.lights.find((item) => item.entity === entity) ?? {
+          entity,
+        },
+    );
     const unavailable = ids.filter(
       (id) => !available(this.hass?.states[id]),
     ).length;
@@ -84,7 +103,7 @@ export class RoomLightingCard extends BaseCard<LightingConfig> {
       ${unavailable ? html`<p class="availability">${text.unavailableCount(unavailable)}</p>` : nothing}
       <div class="lights">
         ${repeat(
-          this.config.lights,
+          lights,
           (item) => item.entity,
           (item) =>
             html`<home-light-control-card
@@ -93,6 +112,15 @@ export class RoomLightingCard extends BaseCard<LightingConfig> {
             ></home-light-control-card>`,
         )}
       </div>
+      ${repeat(
+        switches,
+        (entity) => entity,
+        (entity) =>
+          html`<home-device-card
+            .hass=${this.hass}
+            .cardConfig=${{ type: 'custom:home-device-card', theme: this.config?.theme, entity }}
+          ></home-device-card>`,
+      )}
       ${this.errorMessage()}
     </section>`;
   }

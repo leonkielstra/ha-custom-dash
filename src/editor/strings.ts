@@ -1,5 +1,6 @@
 import { languageOf } from '../i18n/strings';
 const labels: Record<string, readonly [string, string]> = {
+  area: ['Home Assistant area', 'Home Assistant-ruimte'],
   action: ['Action message', 'Actiebericht'],
   kind: ['Rule type', 'Type controle'],
   category: ['Category', 'Categorie'],

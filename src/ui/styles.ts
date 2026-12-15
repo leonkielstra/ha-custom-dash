@@ -34,6 +34,9 @@ export const sharedStyles = css`
     line-height: 1.45;
     -webkit-tap-highlight-color: transparent;
   }
+  :host([hidden]) {
+    display: none;
+  }
   :host([data-theme='dark']) {
     --room-background: var(--home-room-background, #141414);
     --room-surface: var(--home-room-surface, #242424);
